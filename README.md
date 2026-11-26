@@ -1,67 +1,90 @@
-# Production-Style Inventory Management REST API
+# Production-Style Inventory Management DevOps Project
 
 ## Project Overview
-this project is a Python Flask-based Inventory Management REST API that allows users to manage products through CRUD operations.
 
-It is developed as a hands-on Cloud and DevOps portfolio project to practice application development, automated testing, Git version control, and CI/CD workflows.
+A Flask-based Inventory Management REST API built as an end-to-end Cloud and DevOps portfolio project.
+
+The project demonstrates application development, automated testing, CI pipeline execution, Docker containerization, and Kubernetes deployment.
 
 ## Technologies Used
-- Python
-- Flask
-- REST API
+
+- Python and Flask
 - Pytest
-- Git
-- GitHub
-- Linux (Ubuntu)
+- Git and GitHub
+- Linux (Ubuntu / WSL)
+- Jenkins
+- Docker and Docker Compose
+- Kubernetes (Kind, kubectl)
 
-## Project Structure
+## Architecture
 
-```text
-production-devops-project/
-├── app/
-│   └── app.py
-├── tests/
-│   └── test_app.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
+Developer → GitHub → Jenkins CI Pipeline → Docker Image → Kubernetes Deployment → Kubernetes Service → Flask REST API
+
+## Project Features
+
+- Create, read, update and delete inventory products.
+- Health-check API endpoint.
+- Automated application tests using Pytest.
+- Jenkins pipeline for dependency installation, testing and Docker image building.
+- Docker containerization.
+- Docker Compose configuration and volume.
+- Kubernetes Deployment with replica management.
+- Kubernetes NodePort Service for application access.
 
 ## API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | Home page |
+| GET | `/` | Home |
 | GET | `/health` | Health check |
-| POST | `/products` | Add a product |
+| POST | `/products` | Add product |
 | GET | `/products` | Get all products |
-| GET | `/products/<id>` | Get a product by ID |
-| PUT | `/products/<id>` | Update a product |
-| DELETE | `/products/<id>` | Delete a product |
+| GET | `/products/<id>` | Get product by ID |
+| PUT | `/products/<id>` | Update product |
+| DELETE | `/products/<id>` | Delete product |
+
+## Kubernetes Deployment
+
+- Namespace: `inventory-project`
+- Deployment: `inventory-deployment`
+- Service: `inventory-service`
+- Service Type: NodePort
+- Container Port: `5000`
+- NodePort: `30807`
+- Desired Replicas: `1`
+
+The application was deployed on a local Kind Kubernetes cluster.
+
+## Jenkins CI Pipeline
+
+The Jenkins pipeline performs:
+
+1. Create Python virtual environment and install dependencies.
+2. Execute automated tests using Pytest.
+3. Build the Docker image.
+
+## Docker
+
+The application is containerized using a Dockerfile and can also be run using Docker Compose.
 
 ## Installation and Setup
 
-### 1. Clone the repository
+### Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/virendrarajputdev26-bot/production-devops-inventory-management.git
 cd production-devops-inventory-management
 ```
 
-### 2. Create virtual environment
+### Install dependencies
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
 pip install -r requirements.txt
 ```
 
-### 4. Run the application
+### Run the application
 
 ```bash
 python app/app.py
@@ -71,40 +94,29 @@ Application URL: `http://localhost:5000`
 
 Health check: `http://localhost:5000/health`
 
-## Automated Testing
-
-Run automated tests using:
+### Run automated tests
 
 ```bash
 python -m pytest
 ```
 
-Current test coverage includes:
-- Home endpoint
-- Health endpoint
-- Add product endpoint
-- Get all products endpoint
+## Project Learning Outcomes
 
-## Current Project Status
-
-- Flask REST API developed.
-- Product CRUD endpoints implemented.
-- Automated tests created using Pytest.
-- Dependencies documented in requirements.txt.
-- Git repository initialized.
-- GitHub repository configured.
+- Built and tested a Flask REST API.
+- Practiced Git and GitHub version control.
+- Created a Jenkins CI pipeline.
+- Built and ran Docker containers.
+- Practiced Docker Compose and volumes.
+- Deployed an application using Kubernetes.
+- Worked with Deployments, Pods, ReplicaSets, Services and EndpointSlices.
 
 ## Future Improvements
 
-- Jenkins CI/CD pipeline
-- Docker containerization
-- Kubernetes deployment
-- Cloud deployment using AWS and Azure
-- Persistent database integration
-- Monitoring and logging
+- Professional frontend dashboard.
+- Frontend and backend integration.
+- Improved project documentation and screenshots.
 
 ## Author
 
-Cloud & DevOps Engineering Learner
+Cloud and DevOps Engineering Learner
 
-This project is continuously being improved as part of practical Cloud and DevOps learning.

@@ -1,10 +1,35 @@
 
+import os
+import json
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-# Temporary inventory storage
-inventory = {}
+# Persistent inventory storage
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.environ.get("DATA_DIR", os.path.join(BASE_DIR, "data"))
+DATA_FILE = os.path.join(DATA_DIR, "inventory.json")
+
+os.makedirs(DATA_DIR, exist_ok=True)
+
+
+def load_inventory():
+    if not os.path.exists(DATA_FILE):
+        return {}
+
+    with open(DATA_FILE, "r") as file:
+        saved_data = json.load(file)
+
+    return {int(key): value for key, value in saved_data.items()}
+
+
+def save_inventory():
+    with open(DATA_FILE, "w") as file:
+        json.dump(inventory, file, indent=4)
+
+
+inventory = load_inventory()
+
 
 # Home route
 @app.route("/", methods=["GET"])
@@ -49,7 +74,7 @@ def add_product():
     if type(price) not in (int, float) or price < 0:
         return jsonify({"error": "Price must be a non-negative number"}), 400
 
-    product_id = len(inventory) + 1
+    product_id = max(inventory.keys(), default=0) + 1
 
     product = {
         "id": product_id,
@@ -59,6 +84,7 @@ def add_product():
     }
 
     inventory[product_id] = product
+    save_inventory()
 
     return jsonify({
         "message": "Product added successfully",
@@ -113,6 +139,8 @@ def update_product(product_id):
             return jsonify({"error": "Invalid price"}), 400
         product["price"] = data["price"]
 
+    save_inventory()
+
     return jsonify({
         "message": "Product updated successfully",
         "product": product
@@ -126,6 +154,7 @@ def delete_product(product_id):
         return jsonify({"error": "Product not found"}), 404
 
     deleted_product = inventory.pop(product_id)
+    save_inventory()
 
     return jsonify({
         "message": "Product deleted successfully",
@@ -135,3 +164,4 @@ def delete_product(product_id):
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
+
