@@ -1,18 +1,31 @@
 
 import os
 import json
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 
 app = Flask(__name__)
 
-# Persistent inventory storage
+# Project directories
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(BASE_DIR, "data"))
 DATA_FILE = os.path.join(DATA_DIR, "inventory.json")
+FRONTEND_DIR = os.path.join(BASE_DIR, "frontend")
 
 os.makedirs(DATA_DIR, exist_ok=True)
 
 
+# Frontend dashboard
+@app.route("/dashboard", methods=["GET"])
+def dashboard():
+    return send_from_directory(FRONTEND_DIR, "index.html")
+
+
+@app.route("/frontend/<path:filename>", methods=["GET"])
+def frontend_files(filename):
+    return send_from_directory(FRONTEND_DIR, filename)
+
+
+# Persistent inventory storage
 def load_inventory():
     if not os.path.exists(DATA_FILE):
         return {}
@@ -69,10 +82,14 @@ def add_product():
         return jsonify({"error": "Invalid product name"}), 400
 
     if type(quantity) is not int or quantity < 0:
-        return jsonify({"error": "Quantity must be a non-negative integer"}), 400
+        return jsonify({
+            "error": "Quantity must be a non-negative integer"
+        }), 400
 
     if type(price) not in (int, float) or price < 0:
-        return jsonify({"error": "Price must be a non-negative number"}), 400
+        return jsonify({
+            "error": "Price must be a non-negative number"
+        }), 400
 
     product_id = max(inventory.keys(), default=0) + 1
 
@@ -127,16 +144,19 @@ def update_product(product_id):
     if "name" in data:
         if not isinstance(data["name"], str) or not data["name"].strip():
             return jsonify({"error": "Invalid product name"}), 400
+
         product["name"] = data["name"].strip()
 
     if "quantity" in data:
         if type(data["quantity"]) is not int or data["quantity"] < 0:
             return jsonify({"error": "Invalid quantity"}), 400
+
         product["quantity"] = data["quantity"]
 
     if "price" in data:
         if type(data["price"]) not in (int, float) or data["price"] < 0:
             return jsonify({"error": "Invalid price"}), 400
+
         product["price"] = data["price"]
 
     save_inventory()
